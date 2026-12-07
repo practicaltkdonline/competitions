@@ -1,1 +1,538 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>實用會品勢出線表 2026-27</title>
+<style>
+:root {
+  --primary: #c41e3a;
+  --primary-dark: #8b1429;
+  --bg: #f5f6f8;
+  --card: #ffffff;
+  --text: #1a1a1a;
+  --muted: #666;
+  --border: #e0e0e0;
+  --win: #2e7d32;
+  --highlight: #fff3e0;
+  --shiyong: #c41e3a;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+}
+header {
+  background: var(--primary);
+  color: white;
+  padding: 1rem 1.25rem;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+header h1 { margin: 0; font-size: 1.25rem; font-weight: 600; }
+header p { margin: 0.25rem 0 0; font-size: 0.85rem; opacity: 0.9; }
+.controls {
+  background: white;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+.controls input, .controls select, .controls button {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.95rem;
+}
+.controls button {
+  background: var(--primary);
+  color: white;
+  border: none;
+  cursor: pointer;
+  font-weight: 500;
+}
+.controls button.secondary { background: #555; }
+.controls button:hover { opacity: 0.9; }
+.tabs {
+  display: flex;
+  gap: 0.25rem;
+  background: white;
+  padding: 0.5rem 1rem 0;
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+}
+.tabs button {
+  padding: 0.6rem 1rem;
+  border: none;
+  background: transparent;
+  border-bottom: 3px solid transparent;
+  cursor: pointer;
+  font-size: 0.95rem;
+  white-space: nowrap;
+}
+.tabs button.active {
+  border-bottom-color: var(--primary);
+  color: var(--primary);
+  font-weight: 600;
+}
+main { padding: 1rem; max-width: 1400px; margin: 0 auto; }
+.group-card {
+  background: var(--card);
+  border-radius: 12px;
+  margin-bottom: 1rem;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  overflow: hidden;
+}
+.group-header {
+  padding: 0.85rem 1rem;
+  background: #fafafa;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.group-header h3 { margin: 0; font-size: 1.05rem; }
+.group-meta { font-size: 0.8rem; color: var(--muted); }
+.badge {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.badge.session-a { background: #e3f2fd; color: #1565c0; }
+.badge.session-b { background: #fce4ec; color: #c2185b; }
+.badge.shiyong { background: var(--shiyong); color: white; }
+.bracket {
+  padding: 1rem;
+  overflow-x: auto;
+}
+.match {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.35rem 0;
+  min-width: 280px;
+}
+.player {
+  flex: 1;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  background: white;
+  transition: all 0.15s;
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.player:hover { border-color: var(--primary); }
+.player.winner { background: #e8f5e9; border-color: var(--win); font-weight: 600; }
+.player.shiyong { border-left: 4px solid var(--shiyong); background: var(--highlight); }
+.player.bye { opacity: 0.5; cursor: default; }
+.seed { font-size: 0.75rem; color: var(--muted); margin-right: 0.35rem; }
+.round-label {
+  font-size: 0.75rem;
+  color: var(--muted);
+  text-align: center;
+  margin: 0.75rem 0 0.25rem;
+  font-weight: 600;
+}
+.athlete-list { display: grid; gap: 0.75rem; }
+.athlete-item {
+  background: white;
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  border-left: 4px solid var(--shiyong);
+}
+.schedule-item {
+  background: white;
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 0.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.empty { text-align: center; color: var(--muted); padding: 2rem; }
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 200;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+.modal.show { display: flex; }
+.modal-content {
+  background: white;
+  border-radius: 12px;
+  padding: 1.25rem;
+  max-width: 400px;
+  width: 100%;
+}
+.modal-content h3 { margin-top: 0; }
+.modal-content input { width: 100%; margin: 0.5rem 0; padding: 0.5rem; }
+footer {
+  text-align: center;
+  padding: 1.5rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+@media (max-width: 600px) {
+  header h1 { font-size: 1.1rem; }
+  .controls { flex-direction: column; align-items: stretch; }
+  .controls input, .controls select, .controls button { width: 100%; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>實用會品勢出線表</h1>
+  <p>2026-27年度香港跆拳道品勢比賽（色帶組）· 單淘汰</p>
+</header>
 
+<div class="controls">
+  <input type="text" id="search" placeholder="搜尋姓名…">
+  <select id="filterDate">
+    <option value="">全部日期</option>
+    <option value="19">19/12</option>
+    <option value="20">20/12</option>
+  </select>
+  <select id="filterSession">
+    <option value="">全部時段</option>
+    <option value="A">A段（上午）</option>
+    <option value="B">B段（下午）</option>
+  </select>
+  <select id="filterGender">
+    <option value="">全部</option>
+    <option value="M">男子</option>
+    <option value="F">女子</option>
+  </select>
+  <button onclick="exportResults()">匯出結果</button>
+  <button class="secondary" onclick="resetAll()">重置所有記錄</button>
+</div>
+
+<div class="tabs">
+  <button class="active" data-tab="brackets">出線表</button>
+  <button data-tab="athletes">實用會名單</button>
+  <button data-tab="schedule">日程總覽</button>
+</div>
+
+<main id="content"></main>
+
+<footer>
+  香港實用跆拳道協會 · 現場使用工具 · 資料儲存於本機瀏覽器
+</footer>
+
+<script>
+// ===== 資料 =====
+const groups = [
+  // 19/12
+  { id: "A1M", date: "19", session: "A", court: 1, gender: "M", poomsae: "太極1", total: 23, athletes: [
+    { seed: 15, name: "張浩進", club: "實用會" }
+  ]},
+  { id: "A2M", date: "19", session: "A", court: 1, gender: "M", poomsae: "太極2", total: 7, athletes: [
+    { seed: 3, name: "孫錦樂", club: "實用會" }
+  ]},
+  { id: "A3M", date: "19", session: "A", court: 1, gender: "M", poomsae: "太極3", total: 22, athletes: [
+    { seed: 7, name: "楊宇政", club: "實用會" }
+  ]},
+  { id: "B1M", date: "19", session: "A", court: 1, gender: "M", poomsae: "太極1", total: 11, athletes: [
+    { seed: 5, name: "簡綽陞", club: "實用會" }
+  ]},
+  { id: "B2M", date: "19", session: "A", court: 1, gender: "M", poomsae: "太極2", total: 7, athletes: [
+    { seed: 1, name: "王綏爍", club: "實用會" },
+    { seed: 5, name: "林溢曦", club: "實用會" },
+    { seed: 6, name: "林峻賢", club: "實用會" }
+  ]},
+  { id: "B4M", date: "19", session: "B", court: 1, gender: "M", poomsae: "太極4", total: 12, athletes: [
+    { seed: 2, name: "盧柏喬", club: "實用會" },
+    { seed: 8, name: "吳以杰", club: "實用會" },
+    { seed: 10, name: "李展僑", club: "實用會" }
+  ]},
+  { id: "C4M", date: "19", session: "B", court: 1, gender: "M", poomsae: "太極4", total: 5, athletes: [
+    { seed: 3, name: "余錦滔", club: "實用會" },
+    { seed: 5, name: "YANG LUCAS", club: "實用會" }
+  ]},
+  { id: "B4F", date: "19", session: "B", court: 2, gender: "F", poomsae: "太極4", total: 11, athletes: [
+    { seed: 3, name: "田沛澄", club: "實用會" }
+  ]},
+  { id: "C4F", date: "19", session: "B", court: 2, gender: "F", poomsae: "太極4", total: 11, athletes: [
+    { seed: 5, name: "邱可欣", club: "實用會" },
+    { seed: 10, name: "翁婥菲", club: "實用會" }
+  ]},
+  // 20/12
+  { id: "A5M", date: "20", session: "A", court: 1, gender: "M", poomsae: "太極5", total: 8, athletes: [
+    { seed: 7, name: "金子仁", club: "實用會" }
+  ]},
+  { id: "A6M", date: "20", session: "A", court: 1, gender: "M", poomsae: "太極6", total: 4, athletes: [
+    { seed: 3, name: "陳綽翹", club: "實用會" }
+  ]},
+  { id: "B5M", date: "20", session: "A", court: 1, gender: "M", poomsae: "太極5", total: 15, athletes: [
+    { seed: 14, name: "黎皓嘉", club: "實用會" }
+  ]},
+  { id: "B6M", date: "20", session: "A", court: 1, gender: "M", poomsae: "太極6", total: 12, athletes: [
+    { seed: 8, name: "歐浩霖", club: "實用會" }
+  ]},
+  { id: "C5M", date: "20", session: "A", court: 1, gender: "M", poomsae: "太極5", total: 17, athletes: [
+    { seed: 5, name: "孫文駿", club: "實用會" }
+  ]},
+  { id: "B7M", date: "20", session: "B", court: 1, gender: "M", poomsae: "太極7", total: 9, athletes: [
+    { seed: 9, name: "羅永豫", club: "實用會" }
+  ]},
+  { id: "C7M", date: "20", session: "B", court: 1, gender: "M", poomsae: "太極7", total: 16, athletes: [
+    { seed: 14, name: "周進泓", club: "實用會" }
+  ]},
+  { id: "D7M", date: "20", session: "B", court: 1, gender: "M", poomsae: "太極7", total: 10, athletes: [
+    { seed: 2, name: "李丞進", club: "實用會" }
+  ]},
+  { id: "B5F", date: "20", session: "A", court: 2, gender: "F", poomsae: "太極5", total: 15, athletes: [
+    { seed: 14, name: "簡穎妤", club: "實用會" }
+  ]},
+  { id: "B6F", date: "20", session: "A", court: 2, gender: "F", poomsae: "太極6", total: 15, athletes: [
+    { seed: 9, name: "曾雍馥", club: "實用會" }
+  ]},
+  { id: "C5F", date: "20", session: "A", court: 2, gender: "F", poomsae: "太極5", total: 12, athletes: [
+    { seed: 3, name: "黎曦允", club: "實用會" }
+  ]},
+  { id: "D5F", date: "20", session: "A", court: 2, gender: "F", poomsae: "太極5", total: 4, athletes: [
+    { seed: 1, name: "陳悅知", club: "實用會" }
+  ]},
+  { id: "E6F", date: "20", session: "A", court: 2, gender: "F", poomsae: "太極6", total: 5, athletes: [
+    { seed: 2, name: "傅詩瀅", club: "實用會" },
+    { seed: 4, name: "仇泳妍", club: "實用會" }
+  ]},
+  { id: "D7F", date: "20", session: "B", court: 2, gender: "F", poomsae: "太極7", total: 11, athletes: [
+    { seed: 2, name: "許鍶琳", club: "實用會" }
+  ]}
+];
+
+// 簡化對戰結構（只列出實用會相關的首戰對手提示）
+const matchHints = {
+  "A2M": "孫錦樂(3) 先對 葉智勤(6)",
+  "B2M": "王綏爍(1) 上半區種子；林溢曦(5) 對 王梓仲(4)；林峻賢(6) 對 葉瑋浩(3)",
+  "B4M": "盧柏喬(2) 下半區種子；吳以杰(8) 對 馮彥霖(9)；李展僑(10) 對 區永曦(7)",
+  "C4M": "余錦滔(3) 對 蔣晉(2)；YANG LUCAS(5) 對 黃薈之(4)",
+  "A6M": "陳綽翹(3) 直接對 伍允諄(2)",
+  "D5F": "陳悅知(1) 直接對 李天靖(4)",
+  "E6F": "傅詩瀅(2) 對 陳芯瑜(3)；仇泳妍(4) 對 陳天穎(5)",
+  "B7M": "羅永豫(9) 先對 余曉楊(8)",
+  "D7M": "李丞進(2) 下半區種子",
+  "D7F": "許鍶琳(2) 下半區種子"
+};
+
+// 狀態儲存
+let state = JSON.parse(localStorage.getItem("poomsae2026") || "{}");
+function saveState() {
+  localStorage.setItem("poomsae2026", JSON.stringify(state));
+}
+
+// ===== UI =====
+let currentTab = "brackets";
+
+document.querySelectorAll(".tabs button").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll(".tabs button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    currentTab = btn.dataset.tab;
+    render();
+  };
+});
+
+document.getElementById("search").oninput = render;
+document.getElementById("filterDate").onchange = render;
+document.getElementById("filterSession").onchange = render;
+document.getElementById("filterGender").onchange = render;
+
+function getFilters() {
+  return {
+    search: document.getElementById("search").value.trim().toLowerCase(),
+    date: document.getElementById("filterDate").value,
+    session: document.getElementById("filterSession").value,
+    gender: document.getElementById("filterGender").value
+  };
+}
+
+function render() {
+  const f = getFilters();
+  const main = document.getElementById("content");
+  if (currentTab === "brackets") renderBrackets(main, f);
+  else if (currentTab === "athletes") renderAthletes(main, f);
+  else renderSchedule(main, f);
+}
+
+function renderBrackets(container, f) {
+  let html = "";
+  const filtered = groups.filter(g => {
+    if (f.date && g.date !== f.date) return false;
+    if (f.session && g.session !== f.session) return false;
+    if (f.gender && g.gender !== f.gender) return false;
+    if (f.search && !g.athletes.some(a => a.name.toLowerCase().includes(f.search))) return false;
+    return true;
+  });
+
+  if (filtered.length === 0) {
+    container.innerHTML = '<div class="empty">沒有符合條件的組別</div>';
+    return;
+  }
+
+  filtered.forEach(g => {
+    const key = g.id;
+    const open = state[key + "_open"] !== false;
+    html += `<div class="group-card">
+      <div class="group-header" onclick="toggleGroup('${key}')">
+        <div>
+          <h3>${g.id}　${g.gender === "M" ? "男子" : "女子"} · ${g.poomsae}</h3>
+          <div class="group-meta">
+            ${g.date}/12 · 
+            <span class="badge session-${g.session.toLowerCase()}">${g.session}段</span>
+             · Court ${g.court} · 共 ${g.total} 人
+          </div>
+        </div>
+        <span>${open ? "▼" : "▶"}</span>
+      </div>
+      ${open ? `<div class="bracket">${renderGroupBracket(g)}</div>` : ""}
+    </div>`;
+  });
+  container.innerHTML = html;
+}
+
+function renderGroupBracket(g) {
+  let html = "";
+  if (matchHints[g.id]) {
+    html += `<div style="background:#fff8e1;padding:0.6rem 0.8rem;border-radius:8px;margin-bottom:0.75rem;font-size:0.9rem;">${matchHints[g.id]}</div>`;
+  }
+  html += `<div class="round-label">首戰／關鍵對手</div>`;
+  g.athletes.forEach(a => {
+    const won = state[g.id + "_" + a.seed];
+    html += `<div class="match">
+      <div class="player shiyong ${won ? "winner" : ""}" onclick="toggleWin('${g.id}', ${a.seed})">
+        <span><span class="seed">${a.seed}</span>${a.name}</span>
+        <span>${won ? "已勝出" : "點擊標記勝出"}</span>
+      </div>
+    </div>`;
+  });
+  html += `<p style="font-size:0.8rem;color:#888;margin-top:0.5rem;">提示：點擊實用會運動員可標記其晉級狀態。完整對戰樹可參考紙本出線表。</p>`;
+  return html;
+}
+
+function renderAthletes(container, f) {
+  let list = [];
+  groups.forEach(g => {
+    g.athletes.forEach(a => {
+      if (f.search && !a.name.toLowerCase().includes(f.search)) return;
+      if (f.date && g.date !== f.date) return;
+      if (f.session && g.session !== f.session) return;
+      if (f.gender && g.gender !== f.gender) return;
+      list.push({ ...a, group: g.id, date: g.date, session: g.session, court: g.court, poomsae: g.poomsae });
+    });
+  });
+
+  if (list.length === 0) {
+    container.innerHTML = '<div class="empty">沒有符合條件的運動員</div>';
+    return;
+  }
+
+  let html = `<div class="athlete-list">`;
+  list.forEach(a => {
+    const won = state[a.group + "_" + a.seed];
+    html += `<div class="athlete-item">
+      <strong>${a.name}</strong>　<span class="badge shiyong">${a.group}</span>
+      <div style="font-size:0.85rem;color:#555;margin-top:0.25rem;">
+        ${a.date}/12 · ${a.session}段 · Court ${a.court} · ${a.poomsae} · 賽號 ${a.seed}
+        ${won ? ' · <span style="color:#2e7d32;font-weight:600;">已標記勝出</span>' : ""}
+      </div>
+    </div>`;
+  });
+  html += `</div>`;
+  container.innerHTML = html;
+}
+
+function renderSchedule(container, f) {
+  const dates = ["19", "20"];
+  let html = "";
+  dates.forEach(d => {
+    if (f.date && f.date !== d) return;
+    const dayGroups = groups.filter(g => g.date === d && (!f.session || g.session === f.session));
+    if (dayGroups.length === 0) return;
+    html += `<h2 style="margin:1rem 0 0.5rem;">${d}/12/2026</h2>`;
+    ["A", "B"].forEach(s => {
+      if (f.session && f.session !== s) return;
+      const sg = dayGroups.filter(g => g.session === s);
+      if (sg.length === 0) return;
+      html += `<h3 style="margin:0.75rem 0 0.35rem;font-size:1rem;">${s}段（${s === "A" ? "09:30–13:00" : "14:00–17:00"}）</h3>`;
+      sg.forEach(g => {
+        const names = g.athletes.map(a => a.name).join("、");
+        html += `<div class="schedule-item">
+          <div>
+            <strong>${g.id}</strong> · ${g.poomsae} · Court ${g.court}<br>
+            <span style="font-size:0.85rem;color:#555;">實用會：${names}</span>
+          </div>
+          <span class="badge session-${s.toLowerCase()}">${s}段</span>
+        </div>`;
+      });
+    });
+  });
+  container.innerHTML = html || '<div class="empty">沒有符合條件的日程</div>';
+}
+
+function toggleGroup(id) {
+  state[id + "_open"] = !(state[id + "_open"] !== false);
+  saveState();
+  render();
+}
+
+function toggleWin(groupId, seed) {
+  const key = groupId + "_" + seed;
+  state[key] = !state[key];
+  saveState();
+  render();
+}
+
+function exportResults() {
+  let lines = ["組別,賽號,姓名,狀態"];
+  groups.forEach(g => {
+    g.athletes.forEach(a => {
+      const won = state[g.id + "_" + a.seed];
+      lines.push(`${g.id},${a.seed},${a.name},${won ? "已標記勝出" : "未標記"}`);
+    });
+  });
+  const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "實用會品勢結果.csv";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function resetAll() {
+  if (confirm("確定要重置所有記錄嗎？此動作無法復原。")) {
+    state = {};
+    saveState();
+    render();
+  }
+}
+
+render();
+</script>
+</body>
+</html>
